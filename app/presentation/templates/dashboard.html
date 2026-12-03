@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Дашборд — Аналитика</h1>
+<div class="card-grid">
+    <div class="card">
+        <h3>Барлық тапсырмалар</h3>
+        <div class="value">{{ metrics.total }}</div>
+    </div>
+    <div class="card">
+        <h3>Орындалуда (Pending)</h3>
+        <div class="value" style="color: #f59e0b;">{{ metrics.pending }}</div>
+    </div>
+    <div class="card">
+        <h3>Аяқталды (Completed)</h3>
+        <div class="value" style="color: var(--success);">{{ metrics.completed }}</div>
+    </div>
+    <div class="card">
+        <h3>Үлгерім</h3>
+        <div class="value">{{ metrics.completion_rate }}%</div>
+    </div>
+    <div class="card">
+        <h3>Мерзімі өткен</h3>
+        <div class="value" style="color: var(--danger);">{{ analytics.overdue }}</div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="card"><h3>Статус бойынша</h3><canvas id="chartStatus"></canvas></div>
+    <div class="card"><h3>Пәндер бойынша</h3><canvas id="chartSubject"></canvas></div>
+</div>
+<p><a href="{{ url_for('analytics') }}" class="btn btn-primary">Толық аналитика →</a></p>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Соңғы қосылған тапсырмалар</h3>
+        <a href="{{ url_for('add_task') }}" class="btn btn-primary">+ Жаңа тапсырма</a>
+    </div>
+    <table class="table-custom" style="margin-top: 1rem;">
+        <thead>
+            <tr>
+                <th>Пән</th>
+                <th>Тапсырма</th>
+                <th>Мерзімі</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks[:5] %}
+            <tr>
+                <td>{{ task.subject }}</td>
+                <td>{{ task.title }}</td>
+                <td>{{ task.deadline.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ task.status }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">Тапсырмалар әлі жоқ.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+<script>
+    const data = {{ analytics | tojson }};
+    statusChart('chartStatus', data);
+    subjectChart('chartSubject', data);
+</script>
+{% endblock %}

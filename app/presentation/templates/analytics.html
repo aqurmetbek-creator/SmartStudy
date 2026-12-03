@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h1>Аналитика — диаграммалар</h1>
+    <a href="{{ url_for('export_tasks_csv') }}" class="btn btn-primary">⬇ Power BI үшін CSV жүктеу</a>
+</div>
+
+<div class="card-grid">
+    <div class="card"><h3>Барлығы</h3><div class="value">{{ analytics.by_status.Pending + analytics.by_status.Completed }}</div></div>
+    <div class="card"><h3>Аяқталды</h3><div class="value" style="color: var(--success);">{{ analytics.by_status.Completed }}</div></div>
+    <div class="card"><h3>Мерзімі өткен</h3><div class="value" style="color: var(--danger);">{{ analytics.overdue }}</div></div>
+    <div class="card"><h3>Келесі 7 күнде</h3><div class="value" style="color: #f59e0b;">{{ analytics.upcoming_7d }}</div></div>
+</div>
+
+<div class="chart-grid">
+    <div class="card"><h3>Статус бойынша</h3><canvas id="chartStatus"></canvas></div>
+    <div class="card"><h3>Маңыздылығы бойынша</h3><canvas id="chartPriority"></canvas></div>
+    <div class="card chart-wide"><h3>Пәндер бойынша</h3><canvas id="chartSubject"></canvas></div>
+    <div class="card chart-wide"><h3>Мерзімдер динамикасы</h3><canvas id="chartTimeline"></canvas></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+<script>
+    const data = {{ analytics | tojson }};
+    statusChart('chartStatus', data);
+    priorityChart('chartPriority', data);
+    subjectChart('chartSubject', data);
+    timelineChart('chartTimeline', data);
+</script>
+{% endblock %}

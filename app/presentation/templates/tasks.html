@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h1>Тапсырмалар тізімі (SQL Database)</h1>
+    <a href="{{ url_for('add_task') }}" class="btn btn-primary">+ Жаңа тапсырма</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <form method="GET" action="{{ url_for('tasks') }}" style="display: flex; gap: 1rem;">
+        <input type="text" name="search" placeholder="Іздеу (пән немесе атауы)..." value="{{ request.args.get('search', '') }}" style="flex: 2; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: #fff;">
+        <select name="status" style="flex: 1; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-primary); color: #fff;">
+            <option value="">Барлық статустар</option>
+            <option value="Pending" {% if request.args.get('status') == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Completed" {% if request.args.get('status') == 'Completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Фильтрлеу</button>
+    </form>
+</div>
+
+<table class="table-custom">
+    <thead>
+        <tr>
+            <th>Пән</th>
+            <th>Тақырып</th>
+            <th>Маңыздылығы</th>
+            <th>Мерзімі</th>
+            <th>Статус</th>
+            <th>Әрекеттер</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for task in tasks %}
+        <tr>
+            <td><b>{{ task.subject }}</b></td>
+            <td>{{ task.title }}</td>
+            <td>{{ task.priority }}</td>
+            <td>{{ task.deadline.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ task.status }}</td>
+            <td>
+                <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Өңдеу</a>
+                <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="return confirm('Өшіруді растайсыз ба?');">Өшіру</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">Мәліметтер табылған жоқ.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width: 500px; margin: 2rem auto;" class="card">
+    <h2>Пайдаланушы профилі</h2>
+    <p><b>Логин:</b> {{ current_user.username }}</p>
+    <p><b>Email:</b> {{ current_user.email }}</p>
+    <p><b>Рөлі:</b> {{ current_user.role }}</p>
+    <p><b>Тіркелген күні:</b> {{ current_user.created_at.strftime('%Y-%m-%d') }}</p>
+</div>
+{% endblock %}
